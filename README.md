@@ -5,6 +5,8 @@
 AgentReady is an open-source toolkit and live playground for the open agentic web. It is built for the Open Agentic Web Challenge (Cognizant, Devpost).
 
 > Status: kickoff skeleton (Dec 29, 2026). The scanner, library, demo site and Inspector agent land over the next build blocks. Submit target: Jan 5, 2027.
+>
+> Submission checklist (tick before submitting): [docs/submission-checklist.md](./docs/submission-checklist.md)
 
 ## The problem
 

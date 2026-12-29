@@ -1,0 +1,64 @@
+# AgentReady — Submission Checklist (Open Agentic Web Challenge)
+
+- **Official deadline:** Mon Jan 11, 2027, 9:30 PM IST (8:00 AM PST / 16:00 UTC)
+- **My submit target:** Tue Jan 5, 2027, 9:45 PM IST (block 7:15–9:45 PM IST)
+- **Safety net:** Jan 11, 9:00 AM IST final verification; keep site live Jan 11 → at least Jan 18
+- **Full requirements:** `C:\Users\TEJA\opencode-vault\Brain\Projects\Open Agentic Web Challenge - Official Requirements.md`
+
+Tick every box before pressing Submit. Re-tick A after ANY site change.
+
+---
+
+## A. Site is a conforming open agentic website (Stage 1 = automated pass/fail)
+
+- [ ] Submitted URL is public HTTPS and serves `agent-manifest.json` at its base (if agents live on a sub-page, submit that exact page). Check: open `<URL>/agent-manifest.json` in a browser.
+- [ ] `agent-manifest.json` has `networks` (`name`, `front_man`, `hocon`), a router for running on a model, and peer policy if peers are used. Valid JSON.
+- [ ] Manifest and every network file are public with `Access-Control-Allow-Origin: *`.
+- [ ] Resolved network file `<name>.network.json` is reachable, data-only (no `${}` substitutions, no local paths), agents have unique names + instructions, tool references resolve, grounded capability present with `website_*` tools.
+- [ ] Site has actions listed in the manifest under `actions.agentTools` (name, purpose, JSON Schema, effect read/write/irreversible).
+- [ ] Reference browser runtime runs the network IN THE BROWSER (not on our server).
+- [ ] Chat interface on the submitted URL works end to end and completes the real task.
+- [ ] BYOK panel: visitor can enter their own key; key goes ONLY to the provider/router, never to our server. Any OpenAI-compatible provider accepted.
+- [ ] No-key path still runs the network instructions (scripted/fallback/demo) and still lets a visitor enter a key to run on an LLM.
+- [ ] Irreversible action asks the visitor to confirm first; "no" runs nothing. Read actions run without confirm.
+- [ ] No API keys anywhere in published files, page source or scripts (F1 check).
+- [ ] `node conformance/check_site.mjs https://<submitted-url>/` → **PASS** (file checks + Chrome page checks, with a provider key set for the real-model request).
+- [ ] Re-run conformance AFTER the final deploy and AFTER any change (no "test" changes left behind).
+
+## B. Product and write-up
+
+- [ ] Demo site complete: real task end to end on the submitted URL (eVisa apply with confirm + result).
+- [ ] Persona switch labelled if two roles are shown; synthetic data labelled as demo.
+- [ ] All repo work pushed; public GitHub repo with MIT LICENSE at root; README final (problem, how it works, spec files, run locally, what's next).
+- [ ] Text description (for Devpost): problem, what it does, how it uses the open agentic web spec, security approach, community tool (AgentReady generator + playground).
+- [ ] Security approach written down: key never leaves browser, fail closed, action scopes, confirm before irreversible.
+
+## C. Video
+
+- [ ] Final video **under 2:00** (target 1:50–1:58).
+- [ ] Real footage of the live site working in a browser.
+- [ ] My own voice explaining the project (no AI voice).
+- [ ] English captions burned in.
+- [ ] No copyrighted music, no third-party trademarks/logos.
+- [ ] Uploaded to YouTube as **Public**; link copied.
+- [ ] Video prompt: `docs/demo-video-prompt.md` (fill `[HOSTED_URL]` and `[TASK]`).
+
+## D. Devpost form
+
+- [ ] Open https://cognizant-agenticweb.devpost.com/ → "My projects" → submit to Open Agentic Web Challenge.
+- [ ] Project name + short tagline.
+- [ ] Live site URL (the one serving `agent-manifest.json`).
+- [ ] YouTube video URL.
+- [ ] Text description pasted.
+- [ ] Screenshots uploaded.
+- [ ] Built with: Next.js, TypeScript, Node, reference agent runtime, LLM router.
+- [ ] GitHub repo URL.
+- [ ] Otari: if used, Otari account email + 1–2 sentences on a problem faced + how it could improve.
+- [ ] Save draft → preview → **Submit** → confirm "Submitted" is shown and confirmation email arrives.
+
+## E. After submit (do not skip)
+
+- [ ] Site stays live and unchanged from Jan 11 through at least Jan 18.
+- [ ] `curl -s https://<submitted-url>/agent-manifest.json` returns 200.
+- [ ] Conformance PASS re-run one last time on Jan 11.
+- [ ] Winners announced around Jan 19, 9:30 PM IST.
