@@ -1,79 +1,81 @@
-# AgentReady — 3-minute demo video prompt
+# AgentReady — demo video plan + AI editing prompt
 
-Paste the block below into your AI video/editing agent, together with the real screen recordings listed at the bottom.
+Official rules this follows (read 2026-12-29):
+- **Under 2 minutes.** Judges are not required to watch past 2:00.
+- Real footage of the project **running in a browser**.
+- **The entrant explains the project in their own voice.** Not an AI voice. (FAQ: slides, zoom-ins, screenshots, sped-up waits, a voice-over tool and AI dubbing are editing aids only.)
+- Uploaded publicly to **YouTube**; link on the Devpost form.
+- No third-party trademarks, no copyrighted music. Use no music or a royalty-free track.
+- A concept video or AI-generated footage of the site does not count.
 
-Before recording, replace the 3 bracketed fields: `[HOSTED_URL]`, `[SCAN_COMMAND]`, `[TASK]`.
+So: **you record your voice and the screen. AI only edits.**
 
 ---
 
-## Prompt
+## Prompt for the AI editing assistant
 
-You are producing the official demo video for **AgentReady**, an open-source project entered in the Open Agentic Web Challenge (Cognizant, on Devpost).
+Paste this with your raw screen recordings and your recorded voiceover.
 
-### Hard facts (use exactly; never invent)
-- Name: AgentReady. One line: "Give it any website link, and it builds the agent layer for that site so AI agents can understand the site and do tasks on it."
-- Builder: Jwalanth Sai Teja Mahanti, solo builder, B.Tech CSE (Data Science), Aditya University, Visakhapatnam, India.
-- Repo: https://github.com/cinemacutzzz-hash/agentready (public, MIT license at the root)
+```
+You are the editing assistant for a 2-minute demo video. You do NOT write or generate the narrator's voice. The voiceover is recorded by the entrant (Jwalanth Sai Teja Mahanti). You cut, caption, zoom and lay out.
+
+PROJECT FACTS (never invent beyond these)
+- Name: AgentReady. Open-source (MIT) toolkit + live demo for the Open Agentic Web Challenge (Cognizant, on Devpost).
+- One line: give it any website link, and it builds the agent layer for that site so AI agents can understand the site and do tasks on it.
+- Repo: https://github.com/cinemacutzzz-hash/agentready
 - Live demo: [HOSTED_URL]
-- What a scan generates: `/.well-known/agent.json` (what the site offers, allowed actions, how to call them), `llms.txt` plus clean markdown pages, and a machine-readable action schema. Safe actions (search, get info, submit a form) are exposed through a small TypeScript library with explicit permission scopes.
-- Demo site: a citizen services / eVisa style portal wired to its generated agent layer.
-- Agent Inspector: a chat where an AI agent discovers the demo site, reads its manifest, and completes a real task end to end.
-- Command shown for scanning: `[SCAN_COMMAND]`
-- Task shown in the Inspector: `[TASK]`
+- The demo site is a citizen services / eVisa portal that is itself a conforming open agentic website: it serves /agent-manifest.json, a resolved agent network file, a browser runtime, a chat interface with a "use your own key" (BYOK) option, and safe site actions (search, get info, submit a form) with permission scopes. Irreversible actions ask the visitor first.
+- AgentReady's generator scans a website and drafts that agent layer, then validates it with the official conformance check and the reference network builder.
+- Nothing on screen may be fabricated. Use only the real recordings provided.
 
-### Format
-- 16:9, 1920x1080, MP4 (H.264 + AAC), 30 fps. Total runtime 2:45 to 3:00 max.
-- Tone: calm, confident, technical. No hype, no buzzwords, no filler.
-- Look: match the AgentReady app. White background, zinc-900 text, blue accent #2563eb, Geist sans for text, monospace for files, commands and JSON. Slow, visible cursor. Zoom-ins on key lines. Cut dead time.
-- Burned-in English captions (high contrast, max 2 lines). Clear natural voiceover. Background music quiet, no vocals, royalty-free or none.
-- Use ONLY the real screen recordings and screenshots attached. Do not fabricate UI, terminal output, JSON, or results. If a clip is missing, insert a clearly labeled placeholder instead of inventing one.
+FORMAT
+- 1920x1080, 30 fps, MP4 (H.264 + AAC). Final runtime 1:50 to 1:58, hard cap 2:00.
+- Tone: calm, clear, technical. No hype, no buzzwords.
+- Match the app look: white background, zinc-900 text, blue #2563eb accent, Geist sans for text, monospace for files, commands and JSON.
+- Burned-in English captions, max 2 lines, high contrast, synced to the entrant's voice.
+- Zoom on key lines. Cut dead air. If you speed up a wait, label it "sped up".
+- Background music: none, or a quiet royalty-free track with no vocals and no attribution requirement.
+- No third-party logos or trademarks on screen (blur browser bookmarks, extension icons, other tabs).
 
-### Structure and script
+EDIT STRUCTURE (use the entrant's recorded voice; timings are targets)
 
-**0:00–0:15 — HOOK**
-- Visual: a web page, with text being read by an "agent" highlight.
-- VO: "AI agents can read any web page. But most websites give them nothing structured to work with. So agents guess."
-- On-screen: "Agents can read the web. They can't trust it."
+0:00–0:08  HOOK
+- Visual: a plain web page with text being highlighted as if an agent is reading it.
+- Entrant VO (their own words are fine, keep the point): "AI agents can read any web page. But most websites give them nothing structured to work with. So agents guess."
 
-**0:15–0:35 — THE IDEA**
-- Visual: AgentReady landing page; the one-line pitch highlighted.
-- VO: "This is AgentReady. Give it any website link, and it builds the agent layer for that site, so agents can understand it and act on it, with permission."
-- On-screen: "AgentReady — the agent layer for any website" and "Open source · MIT".
+0:08–0:28  WHAT WE BUILT
+- Visual: [HOSTED_URL] landing page and the demo site.
+- Entrant VO: "This is AgentReady. Give it any website link and it builds the agent layer for that site: what the site offers, which actions are allowed, and how an agent can call them safely. And this demo site is the proof: a citizen services portal that agents can actually use."
 
-**0:35–1:20 — SCAN A REAL SITE IN ONE COMMAND**
-- Visual: terminal runs `[SCAN_COMMAND]` on a real website. Then each generated file opens in turn: `/.well-known/agent.json`, `llms.txt`, a markdown page, the action schema. Zoom on the allowed actions and permission scopes.
-- VO: "One command. AgentReady reads the site and drafts three things. An agent manifest at dot well-known slash agent dot json: what the site offers, which actions are allowed, and how to call them. Clean llms dot txt and markdown pages. And a typed action schema with explicit permission scopes."
-- On-screen labels as each file appears. Show the real command and the real output.
+0:28–1:15  LIVE DEMO — AGENT COMPLETES A REAL TASK
+- Visual: the demo site in the browser. The chat panel. Entrant types the task: [TASK]. Show: the agent reads the site's manifest and actions, calls the allowed read action, then asks the visitor to confirm before the irreversible submit. Show the confirmation and the result on the page. Then show the BYOK panel: visitor picks a provider/model and pastes their own key; the key stays in the browser.
+- Entrant VO: keep it short and factual over the demo. Point at: the manifest, the action call, the confirm question before anything irreversible, the real result, and the key staying in the browser.
+- Do not speed through the confirm prompt. Let it breathe.
 
-**1:20–2:05 — INSPECTOR COMPLETES A REAL TASK**
-- Visual: Agent Inspector chat and the demo citizen services site side by side. Type `[TASK]`. Show the steps: discovers the demo site, fetches its manifest, reads allowed actions, uses the scoped action, result appears on the demo site and is confirmed in chat.
-- VO: "Now watch an agent use it. The demo site is a citizen services portal. I ask the Inspector to apply for a tourist eVisa. It discovers the site's manifest. It reads which actions are allowed. It calls the permitted form action, and the application is filed. No scraping. No guessing. Explicit permission at every step."
-- Show the real result only.
+1:15–1:38  UNDER THE HOOD + USE IT ON YOUR OWN SITE
+- Visual: browser shows /agent-manifest.json and the resolved network file. Then a terminal runs the AgentReady scan on the real site and prints the generated files. Then the official conformance check result (PASS) on screen. Then the GitHub repo README with the MIT license visible.
+- Entrant VO: "Under the hood it follows the open agentic web spec: a manifest, a resolved agent network, and a runtime that runs in the visitor's browser. AgentReady's toolkit drafts that layer for any site in one command, validates it with the official conformance check, and the MIT-licensed repo has everything: the generator, the demo site and the spec notes."
 
-**2:05–2:35 — USE IT ON YOUR OWN SITE**
-- Visual: GitHub repo page with the MIT LICENSE at the root and the README, then terminal install command and the generated folder tree.
-- VO: "AgentReady is open source under the MIT license. Another developer can point it at their own site in one command, or add the library and expose safe actions with permission scopes. The repo has the CLI, the library, the demo site, and the spec."
-- On-screen: repo URL and install command.
+1:38–1:55  CLOSE
+- Visual: demo site again, then a clean end card.
+- Entrant VO: "The open agentic web needs websites that speak to agents, not just agents that scrape websites. AgentReady is a small, open building block toward that. Repo and live demo are below."
+- End card: "AgentReady · MIT · github.com/cinemacutzzz-hash/agentready · [HOSTED_URL]"
 
-**2:35–2:55 — CLOSE**
-- Visual: landing page again, then end card with repo URL and live demo URL.
-- VO: "The open agentic web needs more than clever agents. It needs websites that speak to them. AgentReady is a small, open building block toward that. Scan a site. Read the manifest. Let agents help."
-- On-screen end card: "AgentReady · MIT · github.com/cinemacutzzz-hash/agentready · [HOSTED_URL]"
-
-### Rules
-- Every claim must match the real product. No blockchain, no made-up numbers, no fake logos or endorsements.
-- Audio: warm, natural AI voice, moderate pace. Leave a short beat after each section.
-- Captions: large, high contrast, max 2 lines, synced to the voiceover.
-- Deliver: final MP4, SRT captions, and the full voiceover script with timestamps.
+DELIVERABLES
+- Final MP4 (<= 2:00), SRT captions, YouTube title + description draft, thumbnail frame.
+```
 
 ---
 
-## What to record on video day (real footage)
+## Recording checklist (you, on video day)
 
-1. Terminal: running `[SCAN_COMMAND]` on a real website, and the generated files.
-2. Browser: `/scan` page and the generated manifest rendered.
-3. Browser: demo site + Inspector completing `[TASK]`.
-4. Browser: GitHub repo page (LICENSE visible) + install command for another dev.
-5. Browser: landing page and hosted demo URL.
+1. Record your voiceover first, in your own voice, from the script above. Phone or laptop mic in a quiet room is fine.
+2. Record the screen in one take per section: landing page, demo chat with `[TASK]`, BYOK panel, manifest + network file, scan command in terminal, conformance PASS, GitHub README.
+3. Keep the browser at 1920x1080, zoom 100%, bookmarks bar hidden.
+4. Upload the final MP4 to YouTube as **Public** (or Unlisted is NOT enough if rules say publicly visible - use Public).
+5. Paste the YouTube link into the Devpost submission form.
 
-Tip: never ask a text-to-video model to draw UI. It garbles text. Record real screen footage; let AI do voiceover, captions, music, motion and editing.
+## Fill before recording
+
+- `[HOSTED_URL]` — final Vercel/Cloudflare URL (must serve `/agent-manifest.json`)
+- `[TASK]` — the exact task the Inspector agent completes (e.g. "Apply for a tourist eVisa for 12-18 March and give me the reference number")
