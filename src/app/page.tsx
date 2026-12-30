@@ -8,7 +8,7 @@ const cards = [
     body: "Paste a link. AgentReady reads the page and drafts the agent layer for it.",
   },
   {
-    href: "/demo",
+    href: "/demo/index.html",
     step: "02",
     title: "See the demo site",
     body: "A citizen services portal wired to its generated agent layer.",
