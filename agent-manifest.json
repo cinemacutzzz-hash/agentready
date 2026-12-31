@@ -1,0 +1,81 @@
+{
+  "brand": "Visa Sahayak Assistant",
+  "networks": [
+    {
+      "name": "visa_sahayak",
+      "front_man": "visa_assistant",
+      "hocon": "./visa_sahayak.network.json",
+      "description": "Ask about Tourist, Business and Medical eVisas, fees, documents and policies, track a demo application, fill the application form and submit a demo application.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What does a Medical eVisa cost, how long does it take, and which documents do I need?",
+        "Track my application VS-7K2M9Q, surname Menon.",
+        "Fill the form for a Tourist eVisa: Ananya Menon, surname Menon, passport M1234567, Indian, travelling 2027-03-12, ananya@example.com.",
+        "Submit a Tourist eVisa application for Ananya Menon, surname Menon, passport M1234567, Indian, travelling 2027-03-12, ananya@example.com.",
+        "Can I get a refund if my visa is refused?",
+        "Book me a visa appointment at the Visakhapatnam centre."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "visa_sahayak",
+    "front_man": "visa_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "visa_sahayak",
+        "front_man": "visa_assistant",
+        "aliases": [
+          "visa_sahayak",
+          "visa_assistant"
+        ],
+        "url": "visa_sahayak"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_portal_state",
+      "search_services",
+      "fill_application_form",
+      "check_application_status",
+      "submit_application"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "visa_sahayak",
+      "front_man": "visa_assistant",
+      "aliases": [
+        "visa_sahayak",
+        "visa_assistant"
+      ],
+      "url": "visa_sahayak"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

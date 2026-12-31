@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Visa Sahayak: a demo citizen services portal for Tourist, Business and Medical eVisas, with an AI assistant that runs in your browser using your own model key. Demo only: synthetic data, no real visas.">
+    <title>Visa Sahayak · Demo Citizen Services Portal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top">Visa <span>Sahayak</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#services">Services</a>
+        <a href="#apply">Apply</a>
+        <a href="#track">Track</a>
+        <a href="#policies">Policies</a>
+        <a href="#assistant">Ask the assistant</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" data-fact="hero">
+        <p class="pill">Demo portal · synthetic data · no real visas or payments</p>
+        <h1>Apply for an eVisa online</h1>
+        <p class="lead">Visa Sahayak is a demonstration citizen services portal for Tourist, Business and Medical eVisas. Apply with the form below, or let the built-in assistant fill the form and submit the demo application for you. It runs in your browser with your own model key.</p>
+        <p class="hero-links"><a class="button" href="#apply">Start an application</a> <a class="button secondary" href="#assistant">Ask the assistant</a></p>
+      </section>
+
+      <section id="services" data-fact="services">
+        <h2>eVisas we offer</h2>
+        <div id="services-list" class="grid"></div>
+      </section>
+
+      <section id="apply" data-fact="apply">
+        <h2>Apply for an eVisa</h2>
+        <p class="muted">This form is also what the assistant fills. Submitting files a <strong>demo</strong> application in this browser tab only: no real visa is issued, no data leaves your browser and no fee is charged.</p>
+        <form id="app-form" class="card form" novalidate>
+          <div class="field" data-field="serviceId">
+            <label for="f-serviceId">Service</label>
+            <select id="f-serviceId" name="serviceId">
+              <option value="">Select a service</option>
+              <option value="tourist">Tourist eVisa · ₹2,500 · 3 working days</option>
+              <option value="business">Business eVisa · ₹4,000 · 2 working days</option>
+              <option value="medical">Medical eVisa · ₹1,500 · 5 working days</option>
+            </select>
+            <p class="field-error" id="err-serviceId" hidden></p>
+          </div>
+          <div class="field" data-field="fullName">
+            <label for="f-fullName">Full name (as on passport)</label>
+            <input id="f-fullName" name="fullName" type="text" autocomplete="name" placeholder="Ananya Menon">
+            <p class="field-error" id="err-fullName" hidden></p>
+          </div>
+          <div class="field" data-field="surname">
+            <label for="f-surname">Surname</label>
+            <input id="f-surname" name="surname" type="text" autocomplete="family-name" placeholder="Menon">
+            <p class="field-error" id="err-surname" hidden></p>
+          </div>
+          <div class="field" data-field="passportNumber">
+            <label for="f-passportNumber">Passport number</label>
+            <input id="f-passportNumber" name="passportNumber" type="text" placeholder="M1234567" autocapitalize="characters">
+            <p class="field-error" id="err-passportNumber" hidden></p>
+          </div>
+          <div class="field" data-field="nationality">
+            <label for="f-nationality">Nationality</label>
+            <input id="f-nationality" name="nationality" type="text" placeholder="Indian">
+            <p class="field-error" id="err-nationality" hidden></p>
+          </div>
+          <div class="field" data-field="travelDate">
+            <label for="f-travelDate">Intended travel date</label>
+            <input id="f-travelDate" name="travelDate" type="date">
+            <p class="field-error" id="err-travelDate" hidden></p>
+          </div>
+          <div class="field" data-field="email">
+            <label for="f-email">Email address</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+            <p class="field-error" id="err-email" hidden></p>
+          </div>
+          <div class="form-actions">
+            <button class="button" type="submit">Submit demo application</button>
+            <button class="button secondary" type="button" id="clear-form">Clear form</button>
+            <span id="draft-badge" class="badge" role="status"></span>
+          </div>
+          <p id="form-message" class="form-message" role="status" hidden></p>
+        </form>
+        <aside id="receipt" class="card receipt" aria-live="polite" hidden></aside>
+      </section>
+
+      <section id="track" data-fact="track">
+        <h2>Track an application</h2>
+        <p class="muted">Enter the reference and surname. Sample demo records: <code>VS-7K2M9Q</code> with surname <code>Menon</code>, or <code>VS-3H8P4D</code> with surname <code>Rao</code>. Applications you submit above get a new reference you can track in this tab.</p>
+        <form id="track-form" class="card form form-inline" novalidate>
+          <div class="field" data-field="reference">
+            <label for="track-reference">Reference</label>
+            <input id="track-reference" name="reference" type="text" placeholder="VS-7K2M9Q" autocapitalize="characters">
+          </div>
+          <div class="field" data-field="surname">
+            <label for="track-surname">Surname</label>
+            <input id="track-surname" name="surname" type="text" placeholder="Menon">
+          </div>
+          <button class="button" type="submit">Track</button>
+        </form>
+        <p id="track-result" class="track-result" role="status"></p>
+      </section>
+
+      <section id="policies" data-fact="policies">
+        <h2>Policies</h2>
+        <div id="policies-list" class="policies"></div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading" data-fact="assistant">
+        <h2 id="assistant-heading">Ask Visa Sahayak</h2>
+        <p>Our assistant can explain the eVisas, fees, documents and policies, track a demo application, fill the application form and submit a demo application for you after you confirm. It runs in your browser on the model you choose.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Your API key stays in this browser. You confirm anything that cannot be undone before it happens. Demo only: no real visa is issued.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>AI model settings (your own key)</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Visa Sahayak · demo citizen services portal · synthetic data, no real visas or payments · part of the AgentReady project (MIT)
+    </footer>
+  </body>
+</html>
