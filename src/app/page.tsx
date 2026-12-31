@@ -23,16 +23,16 @@ const cards = [
 
 const outputs = [
   {
-    file: "/.well-known/agent.json",
-    body: "What the site offers, which actions are allowed, and how to call them.",
+    file: "agent-manifest.json",
+    body: "Names the front agent, network, model router, peer policy and the actions an agent may call.",
   },
   {
-    file: "llms.txt + clean markdown",
-    body: "The site's content in a form any AI agent can read without guessing.",
+    file: "<network>.hocon → .network.json",
+    body: "Grounded agent instructions, built and checked by the reference build_network.mjs.",
   },
   {
-    file: "action schema",
-    body: "Typed actions with explicit permission scopes, exposed through a small TS library.",
+    file: "site-actions.js + site-content.json",
+    body: "Permission-scoped website_* actions that read a snapshot of the site's public pages.",
   },
 ];
 

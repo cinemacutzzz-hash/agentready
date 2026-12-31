@@ -4,15 +4,21 @@
 
 AgentReady is an open-source toolkit and live demo for the **Open Agentic Web Challenge** (Cognizant, on Devpost). It follows the [Worldwide Agentic Web MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
-> Status: **in progress** — conforming agentified demo portal passes the official Stage 1 conformance check (scripted; real-model check pending a provider key). Submit target: **Jan 5, 2027, 9:45 PM IST**. Official deadline: Jan 11, 2027, 9:30 PM IST.
+> Status: **live** — the agentified demo portal passes the official Stage 1 conformance check on its public HTTPS URL (scripted; real-model check pending a provider key). Submit target: **Jan 5, 2027, 9:45 PM IST**. Official deadline: Jan 11, 2027, 9:30 PM IST.
 > Checklist: [docs/submission-checklist.md](./docs/submission-checklist.md)
+
+## Live URLs
+
+- **Agentified demo site (submission URL):** https://cinemacutzzz-hash.github.io/agentready/ — serves `agent-manifest.json` at its base; conformance **PASS** on 2026-12-31.
+- **AgentReady playground (scanner + demo):** https://agentready-8xh9.onrender.com/ — `/scan` runs the real generator, `/demo/index.html` serves the same demo site. Render's free instance spins down when idle, so the first request can take up to a minute.
 
 ## What's here now
 
 | Part | Where | State |
 | --- | --- | --- |
-| **Visa Sahayak** — agentified demo portal (eVisa / citizen services) | `/demo/index.html` (`public/demo/`) | **Working.** Conforms to the spec and passes `check_site.mjs` (files + scripted page checks). |
-| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | Skeleton. `/api/scan` is a stub. Scanner lands next. |
+| **Visa Sahayak** — agentified demo portal (eVisa / citizen services) | `/demo/index.html` (`public/demo/`) | **Working.** Conforms to the spec and passes `check_site.mjs` on the live HTTPS URL. |
+| **Scanner** — `POST /api/scan` reads a public URL and drafts the spec files | `src/app/api/scan/route.ts`, `src/lib/scan/` | **Working.** Fetches the page + up to 4 same-site links, respects robots.txt, blocks private hosts, builds and validates the network with the reference `build_network.mjs`. |
+| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | `/scan` shows the generated files with copy/download. `/inspector` is still a placeholder. |
 | **Submission checklist, video plan, rules notes** | `docs/` | Done. |
 | **CLI / npm package** | — | Planned. |
 
@@ -40,23 +46,39 @@ npm run dev
 ```
 
 - http://localhost:3000 — landing
-- http://localhost:3000/demo/index.html — agentified demo portal (the submission URL once deployed)
-- http://localhost:3000/scan — scan playground (stub)
+- http://localhost:3000/demo/index.html — agentified demo portal
+- http://localhost:3000/scan — scanner playground (real generator)
 
 ```bash
 npm test          # 10 logic tests for the demo portal
 npm run build     # production build
 ```
 
+## The scanner (`POST /api/scan`)
+
+Send `{ "url": "https://example.com" }`. The scanner:
+
+1. Checks the URL, resolves its host and refuses localhost, private and link-local addresses; follows at most 4 redirects, checking each hop the same way.
+2. Fetches the HTML (1.2 MB limit, 8 s timeout), reads `robots.txt`, then fetches up to 4 same-site pages with small timeouts. Any extra page that fails is skipped.
+3. Drafts a companion bundle (the reference skill's live URL mode):
+   - `agent-manifest.json` — network `site_assistant`, hosted Otari router + BYOK, closed peer policy, `actions.agentTools` = `search_site_content`, `get_site_records`.
+   - `<network>.hocon` — grounded single-agent network with the template's grounding and CRUSE rules.
+   - `<network>.network.json` — built and checked by the reference `build_network.mjs` (vendored unchanged in `vendor/agentify/`).
+   - `site-actions.js` — the reference `content-actions.js` module unchanged.
+   - `site-content.json` — the page snapshot it reads (capped at 5 pages).
+4. Returns the files plus a summary; `/scan` shows tabs for each file with Copy and Download.
+
+The companion assistant answers from public page content and links visitors to the real site to act. It does not log in, submit forms, place orders or change the live site.
+
 ## Conformance check
 
 Scripts: `cognizant-ai-labs/agentic-web` → `conformance/check_site.mjs`. Node 22+, Chrome or Chromium.
 
 ```bash
-node conformance/check_site.mjs http://localhost:3000/demo/index.html --local-site --scripted-only
+node conformance/check_site.mjs https://cinemacutzzz-hash.github.io/agentready/ --chrome "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-Result on the local server (2026-12-30): **PASS** — every file check (S1, M1–M5, L1, N1–N12, F1) and every scripted page check (P1, P3, P4, P5, P6). To also run the one real-model request (`P2`), set a conformance key for a supported provider, e.g. `CONFORMANCE_GEMINI_API_KEY` or `CONFORMANCE_OPENAI_API_KEY`.
+Result on the live GitHub Pages URL (2026-12-31): **PASS** — every file check (S1, S2 HTTPS, M1–M5, L1, N1–N12, F1) and every scripted page check (P1, P3, P4, P5, P6). To also run the one real-model request (`P2`), set a conformance key for a supported provider, e.g. `CONFORMANCE_GEMINI_API_KEY` or `CONFORMANCE_OPENAI_API_KEY`.
 
 ## Open-web standards and building blocks used
 
@@ -67,7 +89,8 @@ Result on the local server (2026-12-30): **PASS** — every file check (S1, M1�
 
 ## Security approach
 
-- **The visitor's API key never reaches our server.** There is no server: the runtime calls the model router directly from the browser.
+- **The visitor's API key never reaches our server.** The demo chat runs entirely in the browser: the runtime calls the model router directly from the browser, and only on the static demo site, not on the scan server.
+- **The scanner fetches safely.** `POST /api/scan` allows only http/https on standard ports, refuses URLs with credentials, resolves DNS and blocks loopback, private, link-local, CGNAT, multicast and IPv6 unique-local addresses, re-checks every redirect hop, caps responses at 1.2 MB with short timeouts, and obeys `robots.txt`. Scanned text is cleaned before it enters generated files, and pages are capped/cropped.
 - **Least privilege.** The model can call only actions the site registered and only with arguments that pass the action's schema. Each action declares `read`, `write`, or `irreversible`.
 - **Irreversible actions ask first.** The page opens its own confirmation dialog with a plain-language summary; nothing runs on "no".
 - **Refuse before changing anything.** Invalid input returns `{ ok: false, reason, field }` and leaves the draft untouched.

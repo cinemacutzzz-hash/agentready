@@ -11,18 +11,18 @@ Tick every box before pressing Submit. Re-tick A after ANY site change.
 
 ## A. Site is a conforming open agentic website (Stage 1 = automated pass/fail)
 
-- [ ] Submitted URL is public HTTPS and serves `agent-manifest.json` at its base (if agents live on a sub-page, submit that exact page). Check: open `<URL>/agent-manifest.json` in a browser.
-- [ ] `agent-manifest.json` has `networks` (`name`, `front_man`, `hocon`), a router for running on a model, and peer policy if peers are used. Valid JSON.
-- [ ] Manifest and every network file are public with `Access-Control-Allow-Origin: *`.
-- [ ] Resolved network file `<name>.network.json` is reachable, data-only (no `${}` substitutions, no local paths), agents have unique names + instructions, tool references resolve, grounded capability present with `website_*` tools.
-- [ ] Site has actions listed in the manifest under `actions.agentTools` (name, purpose, JSON Schema, effect read/write/irreversible).
-- [ ] Reference browser runtime runs the network IN THE BROWSER (not on our server).
-- [ ] Chat interface on the submitted URL works end to end and completes the real task.
-- [ ] BYOK panel: visitor can enter their own key; key goes ONLY to the provider/router, never to our server. Any OpenAI-compatible provider accepted.
-- [ ] No-key path still runs the network instructions (scripted/fallback/demo) and still lets a visitor enter a key to run on an LLM.
-- [ ] Irreversible action asks the visitor to confirm first; "no" runs nothing. Read actions run without confirm.
-- [ ] No API keys anywhere in published files, page source or scripts (F1 check).
-- [ ] `node conformance/check_site.mjs https://<submitted-url>/` → **PASS** (file checks + Chrome page checks, with a provider key set for the real-model request).
+- [x] Submitted URL is public HTTPS and serves `agent-manifest.json` at its base (if agents live on a sub-page, submit that exact page). Check: open `<URL>/agent-manifest.json` in a browser. **Live URL: `https://cinemacutzzz-hash.github.io/agentready/`** (GitHub Pages, branch `gh-pages`, 2026-12-31). Playground mirror: `https://agentready-8xh9.onrender.com/demo/index.html` (spins down when idle).
+- [x] `agent-manifest.json` has `networks` (`name`, `front_man`, `hocon`), a router for running on a model, and peer policy if peers are used. Valid JSON.
+- [x] Manifest and every network file are public with `Access-Control-Allow-Origin: *`.
+- [x] Resolved network file `<name>.network.json` is reachable, data-only (no `${}` substitutions, no local paths), agents have unique names + instructions, tool references resolve, grounded capability present with `website_*` tools.
+- [x] Site has actions listed in the manifest under `actions.agentTools` (name, purpose, JSON Schema, effect read/write/irreversible).
+- [x] Reference browser runtime runs the network IN THE BROWSER (not on our server).
+- [ ] Chat interface on the submitted URL works end to end and completes the real task. *(scripted path passes; one real-model run pending a provider key — see P2 below)*
+- [x] BYOK panel: visitor can enter their own key; key goes ONLY to the provider/router, never to our server. Any OpenAI-compatible provider accepted.
+- [x] No-key path still runs the network instructions (scripted/fallback/demo) and still lets a visitor enter a key to run on an LLM.
+- [x] Irreversible action asks the visitor to confirm first; "no" runs nothing. Read actions run without confirm.
+- [x] No API keys anywhere in published files, page source or scripts (F1 check).
+- [ ] `node conformance/check_site.mjs https://<submitted-url>/` → **PASS** (file checks + Chrome page checks, with a provider key set for the real-model request). **2026-12-31: PASS with `--scripted-only` equivalent (no key set) — S1, S2, M1–M5, L1, N1–N12, F1, P1, P3, P4, P5, P6 all PASS; P2 skipped (no key). Re-run with a real key before submit.**
 - [ ] Re-run conformance AFTER the final deploy and AFTER any change (no "test" changes left behind).
 
 ## B. Product and write-up
