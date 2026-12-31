@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The scan API runs the vendored reference build_network.mjs and needs the
+  // browser runtime modules plus the skill templates beside it at request time.
+  outputFileTracingIncludes: {
+    "/api/scan": ["./vendor/agentify/**/*", "./public/demo/runtime/**/*"],
+  },
   // Public files of the agentified demo site are readable from any origin, as the
   // open agentic web spec requires (manifest, network, links).
   async headers() {

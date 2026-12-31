@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
+import { ScanError } from "@/lib/scan/fetcher";
+import { scanSite } from "@/lib/scan/generate";
+
+export const maxDuration = 30;
 
 // POST /api/scan
 // Body: { "url": "https://example.com" }
-// Today this is a stub. On Dec 30 it will fetch the page and generate:
-//   - /.well-known/agent.json
-//   - llms.txt + clean markdown
-//   - action schema with permission scopes
+//
+// Reads the public page and a few same-site pages, then drafts the agent layer:
+//   - agent-manifest.json
+//   - <network>.hocon and its built <network>.network.json
+//   - site-actions.js + site-content.json (a companion assistant snapshot)
+// The network JSON is built and checked with the reference build_network.mjs.
 export async function POST(request: Request) {
-  let body: { url?: unknown };
+  let body: unknown;
   try {
     body = await request.json();
   } catch {
@@ -17,41 +23,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const raw = typeof body.url === "string" ? body.url.trim() : "";
+  const raw =
+    body !== null && typeof body === "object" && typeof (body as { url?: unknown }).url === "string"
+      ? (body as { url: string }).url.trim()
+      : "";
   if (!raw) {
-    return NextResponse.json(
-      { ok: false, error: "Missing url." },
-      { status: 400 },
-    );
+    return NextResponse.json({ ok: false, error: "Missing url." }, { status: 400 });
   }
 
-  let parsed: URL;
   try {
-    parsed = new URL(raw.includes("://") ? raw : `https://${raw}`);
-  } catch {
+    const result = await scanSite(raw);
+    return NextResponse.json(result);
+  } catch (error) {
+    if (error instanceof ScanError) {
+      return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
+    }
+    console.error("Scan failed:", error);
     return NextResponse.json(
-      { ok: false, error: "That does not look like a valid URL." },
-      { status: 400 },
+      { ok: false, error: "Something went wrong while scanning that site. Try again." },
+      { status: 500 },
     );
   }
-
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return NextResponse.json(
-      { ok: false, error: "Only http and https URLs are supported." },
-      { status: 400 },
-    );
-  }
-
-  return NextResponse.json({
-    ok: true,
-    stub: true,
-    url: parsed.toString(),
-    note: "Stub response. The real scanner lands in the Dec 30 block.",
-    manifest: {
-      name: parsed.hostname,
-      homepage: parsed.toString(),
-      status: "draft",
-      actions: [],
-    },
-  });
 }
