@@ -621,3 +621,9 @@ if (typeof document !== "undefined" && document.querySelector("#services-list"))
   App.page = new App(document);
   App.page.start();
 }
+
+// Same-origin tools (the AgentReady Inspector page) use the live page object and its
+// rules instead of reimplementing them. The page's own buttons use the same object.
+if (typeof window !== "undefined") {
+  window.VisaSahayakApp = { App, page: App.page ?? null };
+}
