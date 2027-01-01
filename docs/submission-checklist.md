@@ -24,6 +24,7 @@ Tick every box before pressing Submit. Re-tick A after ANY site change.
 - [x] No API keys anywhere in published files, page source or scripts (F1 check).
 - [ ] `node conformance/check_site.mjs https://<submitted-url>/` → **PASS** (file checks + Chrome page checks, with a provider key set for the real-model request). **2026-12-31: PASS with `--scripted-only` equivalent (no key set) — S1, S2, M1–M5, L1, N1–N12, F1, P1, P3, P4, P5, P6 all PASS; P2 skipped (no key). Re-run with a real key before submit.**
 - [ ] Re-run conformance AFTER the final deploy and AFTER any change (no "test" changes left behind).
+- [x] Agent Inspector (`/inspector`) tested end to end on 2027-01-01: discovers the demo site's published files, runs 4 tasks through the page's own action methods, confirms the irreversible submit first (Cancel calls nothing; Confirm files a demo application and the page shows its receipt). `npm test` 20/20 (10 demo portal + 10 scanner logic).
 
 ## B. Product and write-up
 

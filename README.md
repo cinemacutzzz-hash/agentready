@@ -18,7 +18,7 @@ AgentReady is an open-source toolkit and live demo for the **Open Agentic Web Ch
 | --- | --- | --- |
 | **Visa Sahayak** — agentified demo portal (eVisa / citizen services) | `/demo/index.html` (`public/demo/`) | **Working.** Conforms to the spec and passes `check_site.mjs` on the live HTTPS URL. |
 | **Scanner** — `POST /api/scan` reads a public URL and drafts the spec files | `src/app/api/scan/route.ts`, `src/lib/scan/` | **Working.** Fetches the page + up to 4 same-site links, respects robots.txt, blocks private hosts, builds and validates the network with the reference `build_network.mjs`. |
-| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | `/scan` shows the generated files with copy/download. `/inspector` is still a placeholder. |
+| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | `/scan` shows the generated files with copy/download. `/inspector` loads the live demo site in a frame, reads its published agent files, and runs four tasks through the page's own actions with a full trace; the irreversible submit asks for confirmation first. |
 | **Submission checklist, video plan, rules notes** | `docs/` | Done. |
 | **CLI / npm package** | — | Planned. |
 
@@ -69,6 +69,15 @@ Send `{ "url": "https://example.com" }`. The scanner:
 4. Returns the files plus a summary; `/scan` shows tabs for each file with Copy and Download.
 
 The companion assistant answers from public page content and links visitors to the real site to act. It does not log in, submit forms, place orders or change the live site.
+
+## Agent Inspector (`/inspector`)
+
+`/inspector` is the live proof page. It:
+
+1. **Discovers the agent layer** from the demo site's own published files: fetches `agent-manifest.json`, the resolved `visa_sahayak.network.json` and `site-actions.js`, lists the agents, router host, website actions and their read/write/irreversible effects.
+2. **Loads `/demo/index.html` in an iframe** and connects to the live page object the page exports (`window.VisaSahayakApp.page`). The Inspector calls the same methods the site's `site-actions.js` wraps, so the page's own buttons and the agent share one set of validation and state rules.
+3. **Runs four tasks with a full trace** — track a demo application (read; also submits the page's Track form so the result appears on the page), search the Medical eVisa (read), fill Ananya Menon's Tourist eVisa details into the visible form (write), and fill + submit a demo application (irreversible).
+4. **Asks before the irreversible call.** The Confirm panel lists every field and the fee first. Cancel closes it and never calls `submitApplication`; Confirm calls it and the page shows its own receipt.
 
 ## Conformance check
 
