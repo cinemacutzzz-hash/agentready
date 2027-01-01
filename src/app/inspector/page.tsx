@@ -1081,7 +1081,7 @@ export default function InspectorPage() {
           </section>
         </div>
 
-        <section className="min-w-0 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+        <section className="min-w-0 self-start rounded-xl border border-zinc-200 bg-zinc-50 p-3 lg:sticky lg:top-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold">Live demo site</h2>
@@ -1126,7 +1126,7 @@ export default function InspectorPage() {
                 }
               }, 100);
             }}
-            className="h-[780px] w-full rounded-lg border border-zinc-200 bg-white"
+            className="h-[70vh] max-h-[820px] min-h-[560px] w-full rounded-lg border border-zinc-200 bg-white"
           />
         </section>
       </div>
