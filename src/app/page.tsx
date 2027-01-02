@@ -140,8 +140,9 @@ export default function Home() {
           </div>
         </div>
         <p className="text-xs text-zinc-500">
-          The scanned site in the box above was produced this way. The official conformance check
-          passed for it with a scripted model (PASS, P2 real-model check skipped without a key).
+          The output above is a real scan of www.python.org on 2027-01-02. The official conformance
+          check passed for the served site with a scripted model (PASS; the real-model check needs
+          a provider key).
         </p>
       </section>
     </div>
