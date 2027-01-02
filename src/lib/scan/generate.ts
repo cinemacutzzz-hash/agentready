@@ -1,4 +1,4 @@
-// The AgentReady scanner.
+﻿// The AgentReady scanner.
 //
 // Given a public URL it reads the page and a few same-site pages, then drafts the
 // files a conforming companion assistant needs:
@@ -7,14 +7,29 @@
 //   - <network>.network.json  (built and validated by the official build_network.mjs)
 //   - site-actions.js         (the reference content-actions module)
 //   - site-content.json       (the page snapshot it reads from)
+//   - index.html, site.js, assistant.css, links.json, README.md
+//   - agent-mcp.json, .well-known/*.json, bridge/*  (written by the build)
+//
+// The CLI (src/cli.ts) also copies the reference runtime/ folder next to these files, so
+// the output folder is a complete static site. The scan result itself lists only text
+// files, which the web playground shows and downloads one by one.
 //
 // It follows the reference skill's "live URL mode": a companion assistant answers
 // from public page content and links visitors to the real site to act.
 
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  buildBundleReadme,
+  buildCompanionIndex,
+  buildCompanionSiteJs,
+  buildLinksJson,
+  type CompanionInfo,
+} from "./companion.ts";
 import {
   ScanError,
   fetchPublicPage,
@@ -23,8 +38,8 @@ import {
   normalizeInputUrl,
   type FetchedPage,
   type RobotsRules,
-} from "./fetcher";
-import { extractHtml, pickCrawlLinks, type ExtractedPage } from "./html";
+} from "./fetcher.ts";
+import { extractHtml, pickCrawlLinks, type ExtractedPage } from "./html.ts";
 
 const DEFAULT_MODEL = "alibaba/qwen3.8-flash";
 const DEFAULT_OTARI_URL = "https://api.otari.ai/api/v1";
@@ -34,9 +49,14 @@ const CRAWL_EXTRA_PAGES = 4;
 
 export type ScanFile = {
   path: string;
-  language: "json" | "hocon" | "javascript";
+  language: "json" | "hocon" | "javascript" | "html" | "css" | "markdown";
   bytes: number;
   content: string;
+};
+
+export type ScanOptions = {
+  /** Folder that holds vendor/ and public/demo/runtime. Defaults to the repo root. */
+  baseDir?: string;
 };
 
 export type ScanPageSummary = {
@@ -73,19 +93,34 @@ function clip(text: string, max: number): string {
   if (text.length <= max) {
     return text;
   }
-  return `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+  return `${text.slice(0, Math.max(0, max - 1)).trimEnd()}â€¦`;
 }
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function vendorDir(): string {
-  return path.join(process.cwd(), "vendor", "agentify");
+function hasBuildScript(dir: string): boolean {
+  return existsSync(path.join(dir, "vendor", "agentify", "scripts", "build_network.mjs"));
 }
 
-function runtimeDir(): string {
-  return path.join(process.cwd(), "public", "demo", "runtime");
+/**
+ * The folder that holds vendor/ and public/demo/runtime. The Next.js server uses the
+ * working directory (where output file tracing puts the files); the CLI passes its own
+ * package root, because it can run from any folder.
+ */
+function resolveBaseDir(override?: string): string {
+  if (override) {
+    return path.resolve(override);
+  }
+  if (hasBuildScript(process.cwd())) {
+    return process.cwd();
+  }
+  const fromModule = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+  if (hasBuildScript(fromModule)) {
+    return fromModule;
+  }
+  return process.cwd();
 }
 
 /** Make site-derived text safe for HOCON, JSON and the spec's placeholder checks. */
@@ -419,7 +454,18 @@ async function crawlSite(start: URL): Promise<{
   return { homeUrl, pages, robots };
 }
 
-export async function scanSite(rawUrl: string): Promise<ScanResult> {
+async function readOptional(file: string): Promise<string | null> {
+  try {
+    return await readFile(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+export async function scanSite(rawUrl: string, options: ScanOptions = {}): Promise<ScanResult> {
+  const baseDir = resolveBaseDir(options.baseDir);
+  const vendorDir = path.join(baseDir, "vendor", "agentify");
+  const runtimeDir = path.join(baseDir, "public", "demo", "runtime");
   const inputUrl = normalizeInputUrl(rawUrl);
   const { homeUrl, pages } = await crawlSite(inputUrl);
   const homePage = pages[0];
@@ -476,10 +522,12 @@ export async function scanSite(rawUrl: string): Promise<ScanResult> {
   };
   const snapshotText = `${JSON.stringify(snapshot, null, 2)}\n`;
 
-  const [actionsTemplate, buildScript] = await Promise.all([
-    readFile(path.join(vendorDir(), "templates", "content-actions.js"), "utf8"),
-    Promise.resolve(path.join(vendorDir(), "scripts", "build_network.mjs")),
+  const [actionsTemplate, siteTemplate, assistantCss] = await Promise.all([
+    readFile(path.join(vendorDir, "templates", "content-actions.js"), "utf8"),
+    readFile(path.join(vendorDir, "templates", "site.js"), "utf8"),
+    readFile(path.join(vendorDir, "templates", "assistant.css"), "utf8"),
   ]);
+  const buildScript = path.join(vendorDir, "scripts", "build_network.mjs");
 
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "agentready-scan-"));
   try {
@@ -495,7 +543,7 @@ export async function scanSite(rawUrl: string): Promise<ScanResult> {
       "--manifest",
       manifestPath,
       "--runtime",
-      runtimeDir(),
+      runtimeDir,
       "--out",
       networkPath,
     ]);
@@ -519,38 +567,54 @@ export async function scanSite(rawUrl: string): Promise<ScanResult> {
       .filter((line) => line.startsWith("WARNING:"))
       .map((line) => line.replace(/^WARNING:\s*/, ""));
 
-    const files: ScanFile[] = [
-      {
-        path: "agent-manifest.json",
-        language: "json",
-        bytes: Buffer.byteLength(manifestText, "utf8"),
-        content: manifestText,
-      },
-      {
-        path: `${networkName}.hocon`,
-        language: "hocon",
-        bytes: Buffer.byteLength(hoconText, "utf8"),
-        content: hoconText,
-      },
-      {
-        path: `${networkName}.network.json`,
-        language: "json",
-        bytes: Buffer.byteLength(networkText, "utf8"),
-        content: networkText,
-      },
-      {
-        path: "site-actions.js",
-        language: "javascript",
-        bytes: Buffer.byteLength(actionsTemplate, "utf8"),
-        content: actionsTemplate,
-      },
-      {
-        path: "site-content.json",
-        language: "json",
-        bytes: Buffer.byteLength(snapshotText, "utf8"),
-        content: snapshotText,
-      },
+    const companionInfo: CompanionInfo = {
+      siteName,
+      host: homeUrl.hostname,
+      homeUrl: homeUrl.toString(),
+      snapshotDate,
+      networkName,
+      pageCount: pages.length,
+      sampleQuery: sampleQueries[0] ?? "",
+    };
+    const textFiles: { path: string; language: ScanFile["language"]; content: string }[] = [
+      { path: "agent-manifest.json", language: "json", content: manifestText },
+      { path: `${networkName}.hocon`, language: "hocon", content: hoconText },
+      { path: `${networkName}.network.json`, language: "json", content: networkText },
+      { path: "site-actions.js", language: "javascript", content: actionsTemplate },
+      { path: "site-content.json", language: "json", content: snapshotText },
+      { path: "index.html", language: "html", content: buildCompanionIndex(companionInfo) },
+      { path: "site.js", language: "javascript", content: buildCompanionSiteJs(siteTemplate, companionInfo) },
+      { path: "assistant.css", language: "css", content: assistantCss },
+      { path: "links.json", language: "json", content: buildLinksJson(networkName) },
+      { path: "README.md", language: "markdown", content: buildBundleReadme(companionInfo, warnings) },
     ];
+
+    // Discovery and bridge files written by build_network.mjs beside the manifest.
+    const agentMcp = await readOptional(path.join(tmpDir, "agent-mcp.json"));
+    if (agentMcp !== null) {
+      textFiles.push({ path: "agent-mcp.json", language: "json", content: agentMcp });
+    }
+    const bridgePage = await readOptional(path.join(tmpDir, "bridge", "action-bridge.html"));
+    if (bridgePage !== null) {
+      textFiles.push({ path: "bridge/action-bridge.html", language: "html", content: bridgePage });
+    }
+    const bridgeManifest = await readOptional(path.join(tmpDir, "bridge", "agent-manifest.json"));
+    if (bridgeManifest !== null) {
+      textFiles.push({ path: "bridge/agent-manifest.json", language: "json", content: bridgeManifest });
+    }
+    const shall = await readOptional(path.join(tmpDir, ".well-known", "nsdeploy.json"));
+    if (shall !== null) {
+      textFiles.push({ path: ".well-known/nsdeploy.json", language: "json", content: shall });
+    }
+    const shallAgent = await readOptional(path.join(tmpDir, ".well-known", "nsdeploy-agent.json"));
+    if (shallAgent !== null) {
+      textFiles.push({ path: ".well-known/nsdeploy-agent.json", language: "json", content: shallAgent });
+    }
+
+    const files: ScanFile[] = textFiles.map((file) => ({
+      ...file,
+      bytes: Buffer.byteLength(file.content, "utf8"),
+    }));
 
     return {
       ok: true,

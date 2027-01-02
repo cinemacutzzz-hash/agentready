@@ -17,10 +17,11 @@ AgentReady is an open-source toolkit and live demo for the **Open Agentic Web Ch
 | Part | Where | State |
 | --- | --- | --- |
 | **Visa Sahayak** — agentified demo portal (eVisa / citizen services) | `/demo/index.html` (`public/demo/`) | **Working.** Conforms to the spec and passes `check_site.mjs` on the live HTTPS URL. |
-| **Scanner** — `POST /api/scan` reads a public URL and drafts the spec files | `src/app/api/scan/route.ts`, `src/lib/scan/` | **Working.** Fetches the page + up to 4 same-site links, respects robots.txt, blocks private hosts, builds and validates the network with the reference `build_network.mjs`. |
-| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | `/scan` shows the generated files with copy/download. `/inspector` loads the live demo site in a frame, reads its published agent files, and runs four tasks through the page's own actions with a full trace; the irreversible submit asks for confirmation first. |
+| **Scanner** — `POST /api/scan` reads a public URL and drafts a complete companion assistant | `src/app/api/scan/route.ts`, `src/lib/scan/` | **Working.** Fetches the page + up to 4 same-site links, respects robots.txt, blocks private hosts, builds and validates the network with the reference `build_network.mjs`. Returns 15 text files: manifest, HOCON, network JSON, actions, snapshot, a ready `index.html`, `site.js`, `assistant.css`, discovery and bridge files, README. |
+| **CLI** — `agentready scan <url>` and `agentready serve <dir>` | `bin/agentready.mjs`, `src/cli.ts` | **Working.** Same scanner plus the reference `runtime/` folder, so one command writes a complete static site that passes the official conformance check. |
+| **AgentReady playground** — landing, scan page, inspector | `/`, `/scan`, `/inspector` | `/scan` shows the generated files with copy/download and the CLI commands. `/inspector` loads the live demo site in a frame, reads its published agent files, and runs four tasks through the page's own actions with a full trace; the irreversible submit asks for confirmation first. |
 | **Submission checklist, video plan, rules notes** | `docs/` | Done. |
-| **CLI / npm package** | — | Planned. |
+| **npm publish** | — | Not yet; run the CLI from the repo with `node bin/agentready.mjs` or `npx agentready` after `npm link`. |
 
 ## The demo portal (`public/demo/`)
 
@@ -50,9 +51,30 @@ npm run dev
 - http://localhost:3000/scan — scanner playground (real generator)
 
 ```bash
-npm test          # 10 logic tests for the demo portal
+npm test          # 31 tests: demo portal, scanner logic, companion bundle + CLI
 npm run build     # production build
 ```
+
+## CLI: scan a site, serve the assistant
+
+```bash
+node bin/agentready.mjs scan https://www.python.org --out ./python-companion
+node bin/agentready.mjs serve ./python-companion        # http://localhost:4173/
+```
+
+`scan` runs on Node 22.18 or newer (it runs the TypeScript sources directly) and takes
+`--out <dir>` (default `./<network>-companion`), `--json` (print the result, write nothing)
+or `--no-runtime`. `serve` takes `--port` and `--host` and adds `Access-Control-Allow-Origin: *`
+to every response, which the manifest files need.
+
+**Tested end to end on 2027-01-02.** Fresh scans of `https://example.com` (1 page) and
+`https://www.python.org` (5 pages) both:
+
+- wrote 15 files + `runtime/` (39 files copied unchanged from the reference runtime),
+- built and validated the network with the reference `build_network.mjs` (0 errors, 0 warnings),
+- loaded in Chrome with no console errors and the assistant ready for a key,
+- passed the official conformance check on the served folder
+  (`check_site.mjs <url> --local-site --scripted-only` → **Result: PASS**, P2 skipped without a key).
 
 ## The scanner (`POST /api/scan`)
 
@@ -66,7 +88,11 @@ Send `{ "url": "https://example.com" }`. The scanner:
    - `<network>.network.json` — built and checked by the reference `build_network.mjs` (vendored unchanged in `vendor/agentify/`).
    - `site-actions.js` — the reference `content-actions.js` module unchanged.
    - `site-content.json` — the page snapshot it reads (capped at 5 pages).
-4. Returns the files plus a summary; `/scan` shows tabs for each file with Copy and Download.
+   - `index.html` — a self-contained companion page (intro, assistant mount, plain styles) built from `src/lib/scan/companion.ts`.
+   - `site.js` — the reference mount template adapted for companion mode: no page script import, a greeting that says the answers come from a dated snapshot, no irreversible dialogs.
+   - `assistant.css` — the reference assistant stylesheet, unchanged.
+   - `links.json`, `README.md`, and the discovery/bridge files written by the build: `agent-mcp.json`, `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json`, `bridge/action-bridge.html`, `bridge/agent-manifest.json`.
+4. Returns the 15 text files plus a summary; `/scan` shows tabs for each file with Copy and Download. The CLI additionally copies `runtime/` so the folder is a complete site.
 
 The companion assistant answers from public page content and links visitors to the real site to act. It does not log in, submit forms, place orders or change the live site.
 

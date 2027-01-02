@@ -2,11 +2,33 @@
   "name": "agentready",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "bin": {
+    "agentready": "bin/agentready.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "src/cli.ts",
+    "src/lib/scan",
+    "vendor/agentify",
+    "public/demo/runtime",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "scan": "node bin/agentready.mjs scan",
+    "serve:bundle": "node bin/agentready.mjs serve",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "prepack": "npm run build:cli",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs"
   },
   "dependencies": {

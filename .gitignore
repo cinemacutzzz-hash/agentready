@@ -19,6 +19,10 @@
 
 # production
 /build
+/dist
+
+# local npm pack output
+*.tgz
 
 # misc
 .DS_Store

@@ -334,11 +334,19 @@ export default function ScanPage() {
             </pre>
           </section>
 
-          <p className="text-xs text-zinc-500">
-            Next step: put these files beside a copy of the reference runtime and the scanned site&apos;s
-            assistant section, or use them as the starting point for a full agentify pass. The scanner
-            produces a companion snapshot, not writes or irreversible actions on the live site.
-          </p>
+          <section className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
+            <h2 className="text-sm font-semibold text-zinc-900">Run the whole thing yourself</h2>
+            <p className="mt-1">
+              The CLI runs this same scan, adds the reference <code className="font-mono">runtime/</code>{" "}
+              folder and writes a complete static companion site. Then it serves the folder so the
+              assistant opens at <code className="font-mono">http://localhost:4173/</code>.
+            </p>
+            <pre className="mt-2.5 overflow-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-100">{`npx agentready scan ${result.url} --out ${result.network}-companion\nnpx agentready serve ${result.network}-companion`}</pre>
+            <p className="mt-2">
+              It only reads the snapshot and links visitors to {result.site.host} to act. It cannot
+              log in, submit forms or change the live site.
+            </p>
+          </section>
         </div>
       )}
     </div>

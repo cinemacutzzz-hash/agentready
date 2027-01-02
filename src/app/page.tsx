@@ -34,7 +34,21 @@ const outputs = [
     file: "site-actions.js + site-content.json",
     body: "Permission-scoped website_* actions that read a snapshot of the site's public pages.",
   },
+  {
+    file: "index.html + site.js + assistant.css",
+    body: "A companion assistant page, ready to serve with the reference runtime.",
+  },
 ];
+
+const cliExample = `npx agentready scan https://www.python.org --out python-companion
+npx agentready serve python-companion`;
+
+const cliOutput = `Scanned Python.org
+  Snapshot   5 pages on 2027-01-02
+  Network    python_org (front agent site_assistant)
+  Validated  reference build_network.mjs · 0 errors · 0 warnings
+
+Wrote 15 files + runtime/ to python-companion`;
 
 export default function Home() {
   return (
@@ -101,6 +115,34 @@ export default function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="space-y-4">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-semibold tracking-tight">Or run it in your terminal</h2>
+          <p className="max-w-2xl text-sm text-zinc-600">
+            The same scanner ships as a CLI. It writes the files above, copies the reference
+            runtime and serves the result as a complete companion assistant site.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950">
+            <div className="border-b border-zinc-800 px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-zinc-400">
+              Terminal
+            </div>
+            <pre className="overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-100">{cliExample}</pre>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+            <div className="border-b border-zinc-200 bg-zinc-50 px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-zinc-500">
+              Output
+            </div>
+            <pre className="overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-600">{cliOutput}</pre>
+          </div>
+        </div>
+        <p className="text-xs text-zinc-500">
+          The scanned site in the box above was produced this way. The official conformance check
+          passed for it with a scripted model (PASS, P2 real-model check skipped without a key).
+        </p>
       </section>
     </div>
   );
